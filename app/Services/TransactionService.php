@@ -26,11 +26,13 @@ class TransactionService
         foreach ($transactions as $value) {
             if (in_array($value['type'], ['RECEIVE', 'PROCESS_IN'])) {
                 $this->addIn($value['to_tank_id'], $value['quantity_ton']);
+
                 continue;
             }
 
             if (in_array($value['type'], ['PROCESS_OUT', 'SELL'])) {
                 $this->addOut($value['from_tank_id'], $value['quantity_ton']);
+
                 continue;
             }
 
@@ -55,5 +57,58 @@ class TransactionService
     public function getTankStatus()
     {
         return $this->tanks;
+    }
+
+    public function calculateClosing($physicalStocks)
+    {
+        foreach ($this->tanks as $tankId => $data) {
+            $physical = collect($physicalStocks)->firstWhere('tank_id', $tankId);
+            $calc = $data['opening_stock'] + $data['total_in'] - $data['total_out'];
+            $loss = round($calc - $physical['mass_ton'], 2);
+            $result[] = [
+                'tank_id' => $tankId,
+                'product' => $data['product'],
+                'opening_stock' => $data['opening_stock'],
+                'total_in' => $data['total_in'],
+                'total_out' => $data['total_out'],
+                'calculated_closing_stock' => $calc,
+                'physical_closing_stock' => $physical['mass_ton'],
+                'loss_gain' => $loss,
+            ];
+        }
+
+        return $result;
+    }
+
+    public function calculateYield($transactions)
+    {
+        $cpoOut = 0;
+        $olein = 0;
+        $stearin = 0;
+
+        foreach ($transactions as $trx) {
+            if ($trx['type'] === 'PROCESS_OUT' && $trx['product'] === 'CPO') {
+                $cpoOut += $trx['quantity_ton'];
+            }
+
+            if ($trx['type'] === 'PROCESS_IN' && $trx['product'] === 'Olein') {
+                $olein += $trx['quantity_ton'];
+            }
+
+            if ($trx['type'] === 'PROCESS_IN' && $trx['product'] === 'Stearin') {
+                $stearin += $trx['quantity_ton'];
+            }
+        }
+
+        $totalProduct = $olein + $stearin;
+        $yield = $cpoOut ? round(($totalProduct / $cpoOut) * 100, 2) : 0;
+
+        return [
+            'cpo_processed_ton' => $cpoOut,
+            'olein_produced_ton' => $olein,
+            'stearin_produced_ton' => $stearin,
+            'total_product_produced_ton' => $totalProduct,
+            'yield_percentage' => $yield,
+        ];
     }
 }
