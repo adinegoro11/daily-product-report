@@ -111,4 +111,24 @@ class TransactionService
             'yield_percentage' => $yield,
         ];
     }
+
+    public function calculateTransactionSummary($transactions = [])
+    {
+        $receive = $sell = 0;
+        foreach ($transactions as $trx) {
+            if (! isset($trx['type'], $trx['quantity_ton'])) {
+                continue;
+            }
+            if ($trx['type'] === 'RECEIVE') {
+                $receive += $trx['quantity_ton'];
+            } elseif ($trx['type'] === 'SELL') {
+                $sell += $trx['quantity_ton'];
+            }
+        }
+
+        return [
+            'total_received_ton' => $receive,
+            'total_sold_ton' => $sell,
+        ];
+    }
 }
