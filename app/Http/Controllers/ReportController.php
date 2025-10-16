@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\TransactionService;
+use App\Http\Requests\CreateTransactionRequest;
 use App\Services\FileService;
-use Illuminate\Http\Request;
+use App\Services\TransactionService;
 
 class ReportController extends Controller
 {
     protected $trxService;
+
     protected $fileService;
 
     public function __construct(TransactionService $trxService, FileService $fileService)
@@ -17,21 +18,24 @@ class ReportController extends Controller
         $this->fileService = $fileService;
     }
 
-    public function process(Request $request)
+    public function process(CreateTransactionRequest $request)
     {
         try {
+            $data = $request->validated();
+            dd($data);
             $transactions = $request->transactions;
             $this->trxService->processTransactions($request->initial_stock, $transactions);
-              $response = [
+            $response = [
                 'status' => true,
                 'report_date' => $request->report_date,
                 'tank_summaries' => $this->trxService->calculateClosing($request->final_physical_stock),
                 'production_summary' => $this->trxService->calculateYield($transactions),
                 'transaction_summary' => $this->trxService->calculateTransactionSummary($transactions),
             ];
-            
+
             $output = $this->fileService->writeOutputFile($response);
-            return response()->download($output['filePath'] , $output['fileName'] , [
+
+            return response()->download($output['filePath'], $output['fileName'], [
                 'Content-Type' => 'application/json',
             ])->deleteFileAfterSend(false); // true -> remove file after download
         } catch (\Exception $e) {
