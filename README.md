@@ -1,61 +1,170 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🧾 Daily Product Report (LHP System)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+* Aplikasi ini merupakan sistem **Kalkulator Laporan Harian Produksi (LHP)** berbasis Laravel.  
+* Aplikasi menerima file JSON berisi data stok, transaksi, dan hasil fisik akhir untuk menghitung yield, loss/gain, serta menghasilkan file laporan output JSON otomatis.
 
-## About Laravel
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Langkah Setup Project Laravel
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 1️⃣ Clone Project
+Clone repository ke lokal:
+```bash
+git clone https://github.com/adinegoro11/daily-product-report.git
+cd daily-product-report
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 2️⃣ Install Dependencies
+Pastikan Composer sudah terpasang, kemudian jalankan:
+```bash
+composer install
+```
+Salin file environment:
+```bash
+cp .env.example .env
+```
 
-## Learning Laravel
+### 3️⃣ Jalankan Migrasi Database
+```bash
+php artisan migrate
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 4️⃣ Setup Storage Link
+Perintah ini membuat symbolic link agar file hasil upload dan hasil export JSON bisa diakses dari folder public/storage:
+```bash
+php artisan storage:link
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+#### 5️⃣ Jalankan Server Laravel
+```bash
+php artisan serve
+```
+Server default akan berjalan di:
+```bash
+http://127.0.0.1:8000
+```
+### 6️⃣ Verifikasi API
+Buka endpoint utama di browser untuk memastikan API aktif:
+```bash
+http://127.0.0.1:8000/api/
+```
+Jika API aktif, akan muncul respon JSON bawaan Laravel (biasanya 404 atau pesan dari route /api).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🧩 Testing API Menggunakan Postman
 
-## Laravel Sponsors
+### Endpoint
+```bash
+POST http://127.0.0.1:8000/api/transactions
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Header
+```bash
+Content-Type: multipart/form-data
+Accept: application/json
+```
 
-### Premium Partners
+### Body (form-data)
+| Key  | Type | Value |
+| ------------- |:-------------:|:-------------:|
+| data_harian   | File     | Pilih file `data_harian.json` dari komputer lokal kamu |
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 🔄 Cara Kirim Request
 
-## Contributing
+1. Buka Postman
+2. Pilih method `POST`
+3. Masukkan URL `http://127.0.0.1:8000/api/transactions`
+4. Di tab Body → form-data, tambahkan:
+    1. Key: data_harian
+    2. Type: File
+    3. Value: pilih file data_harian.json
+5. Klik tombol **Send** untuk melihat respon JSON langsung
+atau klik **Send and Download** untuk menyimpan hasil laporan JSON yang diekspor.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 💾 Output File
 
-## Code of Conduct
+File hasil export JSON akan otomatis tersimpan di: `public/storage/output/laporan_output_<timestamp>.json`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 🧠 Catatan Tambahan
+* Pastikan permission folder storage dan bootstrap/cache dapat ditulis: `chmod -R 775 storage bootstrap/cache`
+* Jika menggunakan Windows (Laragon), file akan otomatis tersimpan di: `C:\laragon\www\daily-product-report\public\storage\output`
+* Setiap kali file baru diupload, sistem akan membuat laporan baru dengan nama unik.
 
-## Security Vulnerabilities
+### Contoh Respon JSON
+```
+{
+    "report_date": "2025-10-10",
+    "tank_summaries": [
+        {
+            "tank_id": "T01",
+            "product": "CPO",
+            "opening_stock": 1500,
+            "total_in": 550,
+            "total_out": 0,
+            "calculated_closing_stock": 2050,
+            "physical_closing_stock": 2049.5,
+            "loss_gain": 0.5
+        },
+        {
+            "tank_id": "T02",
+            "product": "CPO",
+            "opening_stock": 2000,
+            "total_in": 0,
+            "total_out": 1000,
+            "calculated_closing_stock": 1000,
+            "physical_closing_stock": 999.8,
+            "loss_gain": 0.2
+        },
+        {
+            "tank_id": "T03",
+            "product": "RBDPO",
+            "opening_stock": 800,
+            "total_in": 990,
+            "total_out": 850,
+            "calculated_closing_stock": 940,
+            "physical_closing_stock": 940.1,
+            "loss_gain": -0.1
+        },
+        {
+            "tank_id": "T04",
+            "product": "Olein",
+            "opening_stock": 1200,
+            "total_in": 592,
+            "total_out": 700,
+            "calculated_closing_stock": 1092,
+            "physical_closing_stock": 1091.9,
+            "loss_gain": 0.1
+        },
+        {
+            "tank_id": "T05",
+            "product": "Stearin",
+            "opening_stock": 400,
+            "total_in": 198,
+            "total_out": 0,
+            "calculated_closing_stock": 598,
+            "physical_closing_stock": 598,
+            "loss_gain": 0
+        },
+        {
+            "tank_id": "T06",
+            "product": "Empty",
+            "opening_stock": 0,
+            "total_in": 0,
+            "total_out": 0,
+            "calculated_closing_stock": 0,
+            "physical_closing_stock": 0,
+            "loss_gain": 0
+        }
+    ],
+    "production_summary": {
+        "cpo_processed_ton": 1000,
+        "olein_produced_ton": 592,
+        "stearin_produced_ton": 198,
+        "total_product_produced_ton": 790,
+        "yield_percentage": 79
+    },
+    "transaction_summary": {
+        "total_received_ton": 500,
+        "total_sold_ton": 700
+    }
+}
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
