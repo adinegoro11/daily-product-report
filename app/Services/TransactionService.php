@@ -26,13 +26,11 @@ class TransactionService
         foreach ($transactions as $value) {
             if (in_array($value['type'], ['RECEIVE', 'PROCESS_IN'])) {
                 $this->addIn($value['to_tank_id'], $value['quantity_ton']);
-
                 continue;
             }
 
             if (in_array($value['type'], ['PROCESS_OUT', 'SELL'])) {
                 $this->addOut($value['from_tank_id'], $value['quantity_ton']);
-
                 continue;
             }
 
@@ -40,7 +38,6 @@ class TransactionService
                 $this->addOut($value['from_tank_id'], $value['quantity_ton']);
                 $this->addIn($value['to_tank_id'], $value['quantity_ton']);
             }
-
         }
     }
 
@@ -52,11 +49,6 @@ class TransactionService
     private function addOut($tankId, $qty)
     {
         $this->tanks[$tankId]['total_out'] += $qty;
-    }
-
-    public function getTankStatus()
-    {
-        return $this->tanks;
     }
 
     public function calculateClosing($physicalStocks)
