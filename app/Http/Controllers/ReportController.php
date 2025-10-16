@@ -21,14 +21,14 @@ class ReportController extends Controller
     public function process(CreateTransactionRequest $request)
     {
         try {
-            $data = $request->validated();
-            dd($data);
-            $transactions = $request->transactions;
-            $this->trxService->processTransactions($request->initial_stock, $transactions);
+            $request->validated();
+            $data = $this->fileService->uploadFile($request)['data_preview'];
+           
+            $transactions = $data['transactions'];
+            $this->trxService->processTransactions($data['initial_stock'], $transactions);
             $response = [
-                'status' => true,
-                'report_date' => $request->report_date,
-                'tank_summaries' => $this->trxService->calculateClosing($request->final_physical_stock),
+                'report_date' => $data['report_date'],
+                'tank_summaries' => $this->trxService->calculateClosing($data['final_physical_stock']),
                 'production_summary' => $this->trxService->calculateYield($transactions),
                 'transaction_summary' => $this->trxService->calculateTransactionSummary($transactions),
             ];
